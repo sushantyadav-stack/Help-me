@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SAVE ME! - Emergency App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #1a1f30 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 40px;
+            padding: 25px 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 900;
+        }
+
+        .sos-text { color: #ff4444; }
+        .me-text { color: #00C851; }
+
+        .sos-button {
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: #ff4444;
+            border: 8px solid #ffb3b3;
+            color: white;
+            font-size: 52px;
+            font-weight: 900;
+            margin: 15px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,68,68,0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255,68,68,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,68,68,0); }
+        }
+
+        .sos-button:active {
+            transform: scale(0.95);
+            background: #cc0000;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 25px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .contact-item {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #00C851;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .contact-phone {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .primary-badge {
+            background: #00C851;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .contact-actions button {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-btn { background: #ffbb33; }
+        .delete-btn { background: #ff4444; color: white; }
+        .primary-btn { background: #00C851; color: white; }
+
+        .add-btn {
+            width: 100%;
+            padding: 15px;
+            background: #33b5e5;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        .message-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            font-size: 14px;
+            margin: 8px 0;
+            resize: none;
+        }
+
+        .test-btn {
+            width: 100%;
+            padding: 16px;
+            background: #aa66cc;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        .test-btn.active {
+            background: #ffbb33;
+            color: #333;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        .modal-content h2 {
+            color: #ff4444;
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .confirm-yes {
+            background: #ff4444;
+            color: white;
+        }
+
+        .confirm-no {
+            background: #ddd;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 14px 25px;
+            border-radius: 50px;
+            font-size: 15px;
+            display: none;
+            z-index: 3000;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { bottom: 0; opacity: 0; }
+            to { bottom: 30px; opacity: 1; }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            color: #999;
+            font-size: 11px;
+        }
+
+        .status {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <span class="sos-text">SAVE</span>
+                <span class="me-text">ME!</span>
+            </h1>
+            <p style="color:#666;">Tap SOS for emergency</p>
+        </div>
+
+        <!-- SOS Button -->
+        <div style="display: flex; justify-content: center;">
+            <div class="sos-button" id="sosBtn" onclick="showEmergencyModal()">
+                SOS
+            </div>
+        </div>
+
+        <!-- Contacts Section -->
+        <div class="section">
+            <div class="section-title">📞 Emergency Contacts</div>
+            <div id="contactsList"></div>
+            <button class="add-btn" onclick="showAddContactModal()">+ Add Contact</button>
+        </div>
+
+        <!-- Message Section -->
+        <div class="section">
+            <div class="section-title">💬 Emergency Message</div>
+            <textarea id="emergencyMsg" class="message-input" rows="2">EMERGENCY! I need help! My location: </textarea>
+            
+            <div style="margin:10px 0;">
+                <label style="display:flex; align-items:center; gap:10px;">
+                    <input type="checkbox" id="sendSMS" checked> Send SMS
+                </label>
+                <label style="display:flex; align-items:center; gap:10px;">
+                    <input type="checkbox" id="sendWhatsApp" checked> Send WhatsApp
+                </label>
+                <label style="display:flex; align-items:center; gap:10px;">
+                    <input type="checkbox" id="autoCall" checked> Auto-call after SMS
+                </label>
+            </div>
+        </div>
+
+        <!-- Test Mode -->
+        <button class="test-btn" id="testModeBtn" onclick="toggleTestMode()">🧪 Test Mode: OFF</button>
+
+        <!-- Status -->
+        <div class="status">
+            <span>📍 Location: <span id="locationStatus">Ready</span></span>
+            <span>📞 Contacts: <span id="contactCount">0</span></span>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">Free Forever • v3.0</div>
+    </div>
+
+    <!-- Add Contact Modal -->
+    <div id="addContactModal" class="modal">
+        <div class="modal-content">
+            <h2>➕ Add Contact</h2>
+            <input type="text" id="contactName" class="modal-input" placeholder="Name">
+            <input type="tel" id="contactPhone" class="modal-input" placeholder="Phone Number">
+            <label style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+                <input type="checkbox" id="contactPrimary"> Make primary
+            </label>
+            <div class="modal-buttons">
+                <button class="confirm-yes" onclick="saveContact()">Save</button>
+                <button class="confirm-no" onclick="hideModal('addContactModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Modal -->
+    <div id="emergencyModal" class="modal">
+        <div class="modal-content">
+            <h2>🚨 EMERGENCY!</h2>
+            <div id="emergencyPreview" style="margin:15px 0; max-height:150px; overflow-y:auto;"></div>
+            <p style="color:#ff4444; font-size:14px;">SMS will open first, then call automatically</p>
+            <div class="modal-buttons">
+                <button class="confirm-yes" onclick="triggerEmergency()">YES, HELP!</button>
+                <button class="confirm-no" onclick="hideModal('emergencyModal')">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ========== DATA ==========
+        let contacts = [];
+        let testMode = false;
+        let currentLocation = '';
+
+        // ========== INIT ==========
+        function init() {
+            loadData();
+            renderContacts();
+            getLocation();
+        }
+
+        // ========== LOAD/SAVE ==========
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('saveme_contacts');
+                if (saved) {
+                    contacts = JSON.parse(saved);
+                } else {
+                    // Default contacts for testing
+                    contacts = [
+                        { name: 'Mom', phone: '+919876543210', isPrimary: true },
+                        { name: 'Dad', phone: '+919876543211', isPrimary: false }
+                    ];
+                }
+                
+                const msg = localStorage.getItem('saveme_msg');
+                if (msg) document.getElementById('emergencyMsg').value = msg;
+            } catch(e) {}
+            updateContactCount();
+        }
+
+        function saveData() {
+            localStorage.setItem('saveme_contacts', JSON.stringify(contacts));
+            localStorage.setItem('saveme_msg', document.getElementById('emergencyMsg').value);
+        }
+
+        // ========== CONTACTS ==========
+        function renderContacts() {
+            const container = document.getElementById('contactsList');
+            
+            if (contacts.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; padding:10px;">No contacts added</p>';
+                return;
+            }
+
+            let html = '';
+            const sorted = [...contacts].sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0));
+            
+            sorted.forEach((contact, index) => {
+                const originalIndex = contacts.findIndex(c => c.phone === contact.phone);
+                html += `
+                    <div class="contact-item">
+                        <div class="contact-info">
+                            <div class="contact-name">
+                                ${contact.name} ${contact.isPrimary ? '<span class="primary-badge">PRIMARY</span>' : ''}
+                            </div>
+                            <div class="contact-phone">${contact.phone}</div>
+                        </div>
+                        <div class="contact-actions">
+                            ${!contact.isPrimary ? `<button class="primary-btn" onclick="setPrimary(${originalIndex})">⭐</button>` : ''}
+                            <button class="edit-btn" onclick="editContact(${originalIndex})">✏️</button>
+                            <button class="delete-btn" onclick="deleteContact(${originalIndex})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            updateContactCount();
+        }
+
+        function showAddContactModal() {
+            if (contacts.length >= 5) {
+                showToast('Maximum 5 contacts allowed');
+                return;
+            }
+            document.getElementById('addContactModal').classList.add('show');
+        }
+
+        function hideModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function saveContact() {
+            const name = document.getElementById('contactName').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+            const isPrimary = document.getElementById('contactPrimary').checked;
+
+            if (!name || !phone) {
+                showToast('Please fill all fields');
+                return;
+            }
+
+            if (phone.length < 10) {
+                showToast('Invalid phone number');
+                return;
+            }
+
+            if (isPrimary) {
+                contacts.forEach(c => c.isPrimary = false);
+            }
+
+            contacts.push({ name, phone, isPrimary });
+            saveData();
+            renderContacts();
+            hideModal('addContactModal');
+            
+            // Clear form
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactPhone').value = '';
+            document.getElementById('contactPrimary').checked = false;
+            
+            showToast('Contact added');
+        }
+
+        function editContact(index) {
+            const contact = contacts[index];
+            const newName = prompt('Edit name:', contact.name);
+            if (newName) {
+                const newPhone = prompt('Edit phone:', contact.phone);
+                if (newPhone) {
+                    contacts[index].name = newName;
+                    contacts[index].phone = newPhone;
+                    saveData();
+                    renderContacts();
+                    showToast('Contact updated');
+                }
+            }
+        }
+
+        function deleteContact(index) {
+            if (confirm('Delete this contact?')) {
+                contacts.splice(index, 1);
+                saveData();
+                renderContacts();
+                showToast('Contact deleted');
+            }
+        }
+
+        function setPrimary(index) {
+            contacts.forEach((c, i) => c.isPrimary = (i === index));
+            saveData();
+            renderContacts();
+            showToast('Primary contact updated');
+        }
+
+        function updateContactCount() {
+            document.getElementById('contactCount').innerText = contacts.length;
+        }
+
+        // ========== LOCATION ==========
+        function getLocation() {
+            document.getElementById('locationStatus').innerText = 'Getting...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(pos) {
+                        currentLocation = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                        document.getElementById('locationStatus').innerText = 'Ready';
+                    },
+                    function(err) {
+                        currentLocation = 'Location unavailable';
+                        document.getElementById('locationStatus').innerText = 'Failed';
+                    }
+                );
+            } else {
+                currentLocation = 'Location not supported';
+                document.getElementById('locationStatus').innerText = 'Not supported';
+            }
+        }
+
+        // ========== EMERGENCY ==========
+        function showEmergencyModal() {
+            if (contacts.length === 0) {
+                showToast('Add at least one contact first');
+                return;
+            }
+
+            const preview = document.getElementById('emergencyPreview');
+            preview.innerHTML = contacts.map(c => 
+                `<div style="padding:5px; border-bottom:1px solid #ddd;">📞 ${c.name} ${c.isPrimary ? '⭐' : ''}</div>`
+            ).join('');
+            
+            document.getElementById('emergencyModal').classList.add('show');
+        }
+
+        function triggerEmergency() {
+            hideModal('emergencyModal');
+
+            if (testMode) {
+                showToast('🔵 TEST MODE - No actual alerts');
+                return;
+            }
+
+            showToast('🚨 EMERGENCY SEQUENCE STARTED');
+
+            const message = document.getElementById('emergencyMsg').value + ' ' + currentLocation;
+            const sendSMS = document.getElementById('sendSMS').checked;
+            const sendWA = document.getElementById('sendWhatsApp').checked;
+            const autoCall = document.getElementById('autoCall').checked;
+
+            // Sort contacts (primary first)
+            const sortedContacts = [...contacts].sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0));
+
+            // Process each contact
+            sortedContacts.forEach((contact, index) => {
+                setTimeout(() => {
+                    showToast(`Alerting ${contact.name}`);
+                    
+                    // STEP 1: Open SMS (this works)
+                    if (sendSMS) {
+                        window.location.href = `sms:${contact.phone}?body=${encodeURIComponent(message)}`;
+                    }
+                    
+                    // STEP 2: Open WhatsApp (if enabled)
+                    if (sendWA) {
+                        setTimeout(() => {
+                            let waNumber = contact.phone.replace(/\D/g, '');
+                            if (waNumber.startsWith('0')) waNumber = waNumber.substring(1);
+                            if (!waNumber.startsWith('91') && waNumber.length === 10) waNumber = '91' + waNumber;
+                            window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank');
+                        }, 1000);
+                    }
+                    
+                    // STEP 3: Make call (if enabled)
+                    if (autoCall) {
+                        setTimeout(() => {
+                            window.location.href = `tel:${contact.phone}`;
+                        }, 3000); // 3 seconds after SMS
+                    }
+                    
+                }, index * 8000); // 8 seconds between contacts
+            });
+        }
+
+        // ========== TEST MODE ==========
+        function toggleTestMode() {
+            testMode = !testMode;
+            const btn = document.getElementById('testModeBtn');
+            
+            if (testMode) {
+                btn.innerHTML = '🧪 Test Mode: ON (Safe)';
+                btn.classList.add('active');
+                showToast('Test mode ON - No real alerts');
+            } else {
+                btn.innerHTML = '🧪 Test Mode: OFF';
+                btn.classList.remove('active');
+                showToast('Test mode OFF');
+            }
+        }
+
+        // ========== TOAST ==========
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ========== START ==========
+        window.onload = init;
+    </script>
+</body>
+</html>
